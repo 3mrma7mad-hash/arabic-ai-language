@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16232F">
+<title>الذكاء الاصطناعي واللغة — عرض المشروع البحثي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#16232F;
+    --bg-deep:#0E1822;
+    --gold:#B8862B;
+    --gold-l:#E6C583;
+    --cream:#FBF6EC;
+    --cream-2:#F3E7CF;
+    --muted:#9FB0BE;
+    --line:rgba(184,134,43,.30);
+    --card:rgba(255,255,255,.045);
+    --card-line:rgba(255,255,255,.075);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--cream)}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Naskh Arabic',sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    touch-action:manipulation;
+    overscroll-behavior:none;
+  }
+  /* soft light so the dark never looks flat */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(1100px 620px at 85% -12%, rgba(184,134,43,.20), transparent 62%),
+      radial-gradient(760px 520px at 6% 108%, rgba(184,134,43,.10), transparent 60%),
+      linear-gradient(180deg,#1A2A38 0%, #16232F 46%, #101B26 100%);
+  }
+
+  /* ---------- chrome ---------- */
+  .progress{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.07);z-index:40}
+  .progress i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;
+    background:linear-gradient(90deg,var(--gold-l),var(--gold));
+    transition:width .45s var(--ease)}
+  .hud{
+    position:fixed;top:0;left:0;right:0;z-index:35;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;
+    font-size:12px;letter-spacing:.04em;color:var(--gold-l);
+  }
+  .hud .num{display:flex;align-items:baseline;gap:3px;font-variant-numeric:tabular-nums;
+    background:rgba(14,24,34,.55);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .hud .num b{font-weight:700;font-size:13px;color:var(--cream)}
+  .hud .num span{opacity:.7}
+  .iconbtn{
+    -webkit-appearance:none;appearance:none;background:rgba(14,24,34,.55);border:1px solid var(--line);
+    color:var(--gold-l);width:34px;height:34px;border-radius:999px;display:grid;place-items:center;
+    font-size:15px;line-height:1;padding:0;cursor:pointer
+  }
+  .iconbtn:active{transform:scale(.94)}
+
+  /* ---------- deck ---------- */
+  #deck{position:fixed;inset:0;z-index:10}
+  .slide{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top,0px) + 46px) 18px calc(env(safe-area-inset-bottom,0px) + 56px);
+    opacity:0;pointer-events:none;transform:translate3d(15%,0,0);
+    transition:opacity .30s ease, transform .52s var(--ease);
+    will-change:transform,opacity;
+  }
+  .slide.active{opacity:1;transform:translate3d(0,0,0);pointer-events:auto;z-index:12}
+  .slide.from-right{transform:translate3d(15%,0,0)}
+  .slide.from-left{transform:translate3d(-15%,0,0)}
+  .slide.to-left{opacity:0;transform:translate3d(-15%,0,0)}
+  .slide.to-right{opacity:0;transform:translate3d(15%,0,0)}
+  .slide.instant{transition:none}
+
+  .inner{
+    width:100%;max-width:680px;max-height:100%;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:2px 2px 6px;
+    scrollbar-width:none;
+  }
+  .inner::-webkit-scrollbar{width:0;height:0}
+
+  /* ---------- type ---------- */
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;
+    font-size:11.5px;letter-spacing:.10em;color:var(--gold-l);font-weight:600;
+  }
+  .eyebrow .badge{
+    font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:999px;
+    padding:1px 9px;font-size:10.5px;letter-spacing:.06em;color:var(--gold-l);
+    background:rgba(184,134,43,.10)
+  }
+  .eyebrow .txt{opacity:.95}
+  .title{
+    margin:10px 0 0;font-weight:800;line-height:1.26;
+    font-size:clamp(19px,5.6vw,30px);letter-spacing:-.01em;
+  }
+  .title .accent{color:var(--gold-l)}
+  .rule{height:2px;width:54px;border-radius:2px;margin:11px 0 14px;
+    background:linear-gradient(270deg,var(--gold),rgba(184,134,43,0))}
+  .lead{font-size:clamp(13.5px,3.75vw,16px);line-height:1.75;color:var(--muted);margin:0}
+  .lead strong{color:var(--cream-2);font-weight:600}
+
+  /* ---------- blocks ---------- */
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    border:1px solid var(--card-line);border-radius:16px;padding:12px 13px;
+  }
+  .card + .card{margin-top:8px}
+  .card.gold{
+    border-color:var(--line);
+    background:linear-gradient(180deg,rgba(184,134,43,.16),rgba(184,134,43,.04));
+  }
+  .card h3{margin:0 0 6px;font-size:clamp(14px,3.9vw,17px);font-weight:700;color:var(--cream);line-height:1.4}
+  .card p{margin:0;font-size:clamp(12.5px,3.5vw,15px);line-height:1.62;color:#C9D3DC}
+  .cardhead{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .numpill{
+    flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+    font-size:12px;font-weight:700;color:#16232F;background:linear-gradient(160deg,var(--gold-l),var(--gold));
+    font-variant-numeric:tabular-nums
+  }
+  .cardhead h3{margin:0}
+
+  .qmark{font-size:26px;line-height:1;color:var(--gold);opacity:.55;margin-bottom:6px}
+  .question{
+    font-size:clamp(15.5px,4.4vw,21px);line-height:1.55;font-weight:700;color:var(--cream);
+    margin:0
+  }
+  .facts{margin-top:14px;display:grid;gap:8px}
+  .fact{
+    display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)
+  }
+  .fact .k{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--gold-l);min-width:70px;padding-top:2px}
+  .fact .v{font-size:clamp(12.5px,3.5vw,15px);line-height:1.65;color:#C9D3DC}
+
+  /* stacked rows that replace desktop tables */
+  .row{
+    border:1px solid var(--card-line);border-radius:14px;padding:10px 12px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  }
+  .row + .row{margin-top:8px}
+  .rowtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .pill{
+    font-size:11.5px;font-weight:700;color:#16232F;border-radius:999px;padding:2px 10px;
+    background:linear-gradient(160deg,var(--gold-l),var(--gold));white-space:nowrap
+  }
+  .who{font-size:11.5px;color:var(--gold-l);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+  .rowtext{margin:0;font-size:clamp(12.5px,3.45vw,15px);line-height:1.6;color:#CFD8E0}
+  .rowsub{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+  .rowsub b{color:var(--gold-l);font-weight:600}
+
+  .steps{counter-reset:s}
+  .step{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+  .step:last-child{border-bottom:0}
+  .step .dot{
+    flex:0 0 auto;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+    font-size:11.5px;font-weight:700;color:var(--gold-l);border:1px solid var(--line);
+    background:rgba(184,134,43,.10);font-variant-numeric:tabular-nums;margin-top:2px
+  }
+  .step h4{margin:0 0 3px;font-size:clamp(13.5px,3.7vw,16px);font-weight:700;color:var(--cream)}
+  .step p{margin:0;font-size:clamp(12px,3.4vw,14.5px);line-height:1.6;color:#C4CFD8}
+
+  .callout{
+    margin-top:12px;border-radius:14px;padding:11px 13px;
+    border:1px dashed var(--line);background:rgba(184,134,43,.08)
+  }
+  .callout .ct{font-size:12px;font-weight:700;color:var(--gold-l);margin-bottom:5px}
+  .callout p{margin:0;font-size:clamp(12.5px,3.5vw,14.5px);line-height:1.7;color:#D6DEE5}
+
+  .two{display:grid;gap:9px}
+  .col{border-radius:16px;padding:11px 13px;border:1px solid var(--card-line);
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+  .col.alt{border-color:var(--line);background:linear-gradient(180deg,rgba(184,134,43,.13),rgba(184,134,43,.03))}
+  .col h4{margin:0 0 9px;font-size:13px;font-weight:700;color:var(--gold-l);letter-spacing:.03em}
+  .col ul{margin:0;padding:0;list-style:none}
+  .col li{position:relative;padding-inline-start:15px;font-size:clamp(12px,3.4vw,14.5px);
+    line-height:1.62;color:#CBD5DD;margin-bottom:7px}
+  .col li:last-child{margin-bottom:0}
+  .col li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:6px;height:6px;
+    border-radius:50%;background:var(--gold);opacity:.85}
+
+  .verdict{
+    border-radius:18px;padding:16px 16px;border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(184,134,43,.18),rgba(184,134,43,.04));
+    font-size:clamp(14px,3.9vw,17px);line-height:1.65;font-weight:600;color:var(--cream)
+  }
+  .verdict .hl{color:var(--gold-l)}
+
+  .refs{margin:0;padding:0;list-style:none;counter-reset:r}
+  .refs li{
+    counter-increment:r;position:relative;padding-inline-start:30px;
+    font-size:clamp(12px,3.4vw,14px);line-height:1.62;color:#C9D3DC;margin-bottom:9px
+  }
+  .refs li::before{
+    content:counter(r);position:absolute;inset-inline-start:0;top:1px;
+    width:21px;height:21px;border-radius:7px;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:var(--gold-l);
+    border:1px solid var(--line);background:rgba(184,134,43,.10);font-variant-numeric:tabular-nums
+  }
+  .note{margin-top:12px;font-size:clamp(11.5px,3.2vw,13px);line-height:1.7;color:var(--muted)}
+
+  /* cover + closing */
+  .center{text-align:center}
+  .cover-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;
+    color:var(--gold-l);border:1px solid var(--line);border-radius:999px;padding:5px 13px;
+    background:rgba(184,134,43,.10)
+  }
+  .cover-title{
+    margin:18px 0 0;font-weight:800;line-height:1.18;letter-spacing:-.015em;
+    font-size:clamp(30px,9.4vw,54px);
+    background:linear-gradient(170deg,#FFFFFF 10%,var(--cream-2) 55%,var(--gold-l) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cover-sub{
+    margin:14px auto 0;max-width:34ch;font-size:clamp(13px,3.7vw,16.5px);
+    line-height:1.75;color:#BFCBD6
+  }
+  .cover-rule{width:64px;height:2px;border-radius:2px;margin:20px auto 0;
+    background:linear-gradient(90deg,rgba(184,134,43,0),var(--gold),rgba(184,134,43,0))}
+  .team{margin-top:22px}
+  .team .lbl{font-size:11px;letter-spacing:.12em;color:var(--gold-l);margin-bottom:10px}
+  .names{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .names span{
+    font-size:12px;color:#C6D0D9;border:1px solid rgba(255,255,255,.09);border-radius:999px;
+    padding:5px 12px;background:rgba(255,255,255,.04)
+  }
+  .thanks{
+    margin:16px 0 0;font-weight:800;font-size:clamp(34px,11vw,64px);line-height:1.1;
+    background:linear-gradient(170deg,#FFFFFF,var(--gold-l));-webkit-background-clip:text;
+    background-clip:text;color:transparent
+  }
+  .closing-line{font-size:clamp(14px,4vw,18px);color:var(--cream-2);margin:10px 0 0}
+  .closing-sub{font-size:12px;letter-spacing:.10em;color:var(--gold-l);margin-top:18px;opacity:.85}
+
+  /* ---------- bottom nav ---------- */
+  .nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:35;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 10px);
+  }
+  .navbtn{
+    -webkit-appearance:none;appearance:none;width:42px;height:42px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(14,24,34,.6);color:var(--gold-l);
+    display:grid;place-items:center;font-size:20px;line-height:1;padding:0 0 2px;cursor:pointer
+  }
+  .navbtn:active{transform:scale(.93)}
+  .navbtn[disabled]{opacity:.28}
+  .dots{display:flex;gap:5px;align-items:center;flex:1;justify-content:center}
+  .dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.20);transition:all .3s var(--ease)}
+  .dots i.on{background:var(--gold-l);width:16px;border-radius:3px}
+
+  .hint{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);
+    z-index:36;font-size:12px;color:var(--cream-2);background:rgba(14,24,34,.85);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+    transition:opacity .5s ease;pointer-events:none;white-space:nowrap
+  }
+  .hint.gone{opacity:0}
+
+  /* ---------- entrance motion ---------- */
+  .anim{opacity:0;transform:translate3d(0,16px,0)}
+  .slide.active .anim{
+    animation:rise .52s var(--ease) forwards;
+    animation-delay:calc(var(--i,0) * 85ms + 90ms);
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translate3d(0,16px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  .cover-title.anim,.thanks.anim{transform:translate3d(0,22px,0) scale(.985)}
+  @keyframes riseBig{
+    from{opacity:0;transform:translate3d(0,22px,0) scale(.985)}
+    to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  }
+  .slide.active .cover-title.anim,.slide.active .thanks.anim{animation-name:riseBig;animation-duration:.62s}
+
+  @media (prefers-reduced-motion: reduce){
+    .slide{transition:opacity .2s linear;transform:none!important}
+    .anim{opacity:1!important;transform:none!important;animation:none!important}
+  }
+  @media (min-height:820px){
+    .card{padding:16px 17px}
+    .row{padding:14px 15px}
+  }
+  /* shorter phones: tighten so every slide still fits without scrolling */
+  @media (max-height:770px){
+    .slide{padding:calc(env(safe-area-inset-top,0px) + 40px) 16px calc(env(safe-area-inset-bottom,0px) + 50px)}
+    .title{margin-top:8px;font-size:clamp(18px,5.2vw,26px)}
+    .rule{margin:9px 0 11px}
+    .row{padding:8px 11px}
+    .row + .row{margin-top:7px}
+    .rowtext{line-height:1.52}
+    .card{padding:10px 12px}
+    .card p{line-height:1.55}
+    .fact{padding:8px 10px}
+    .step{padding:7px 0}
+    .col li{margin-bottom:6px}
+    .refs li{margin-bottom:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="pbar"></i></div>
+
+<div class="hud">
+  <span class="num"><b id="cnum">1</b><span>/ 12</span></span>
+  <button class="iconbtn" id="fsbtn" aria-label="ملء الشاشة">&#9974;</button>
+</div>
+
+<div id="deck">
+
+  <!-- 1 -->
+  <section class="slide">
+    <div class="inner center">
+      <div class="anim"><span class="cover-eyebrow">مشروع بحثي جماعي &nbsp;·&nbsp; مادة اللغة العربية &nbsp;·&nbsp; الموضوع الثاني</span></div>
+      <h1 class="cover-title anim">الذكاء الاصطناعي<br>واللغة</h1>
+      <p class="cover-sub anim">أثر أدوات الذكاء الاصطناعي التوليدي على مهارات التعبير والكتابة الإبداعية بالعربية</p>
+      <div class="cover-rule anim"></div>
+      <div class="team anim">
+        <div class="lbl">أعضاء الفريق</div>
+        <div class="names">
+          <span>الطالب 1</span><span>الطالب 2</span><span>الطالب 3</span><span>الطالب 4</span><span>الطالب 5</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">02</span><span class="txt">الإطار العام</span></div>
+      <h2 class="title anim">سؤال البحث الرئيسي</h2>
+      <div class="rule anim"></div>
+      <div class="card gold anim">
+        <div class="qmark">&#8221;</div>
+        <p class="question">كيف تؤثر أدوات وتطبيقات الذكاء الاصطناعي التوليدي على مهارات التعبير والكتابة الإبداعية باللغة العربية لدى شباب الوطن؟</p>
+      </div>
+      <div class="facts">
+        <div class="fact anim"><span class="k">نطاق البحث</span><span class="v">أدوات توليد النصوص والتدقيق اللغوي في الكتابة العربية</span></div>
+        <div class="fact anim"><span class="k">الفئة</span><span class="v">طلاب المرحلة الثانوية داخل مدارسنا</span></div>
+        <div class="fact anim"><span class="k">المكان</span><span class="v">المحيط المدرسي: الحصة، الواجب، البحث</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">03</span><span class="txt">المقدمة</span></div>
+      <h2 class="title anim">لماذا هذا الموضوع يهم</h2>
+      <div class="rule anim"></div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">01</span><h3>الصلة بالمنهج</h3></div>
+        <p>مادة اللغة العربية كلها قائمة على التعبير والتحليل البلاغي، والأدوات بقت موجودة في يد كل طالب قبل الحصة وبعدها.</p>
+      </div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">02</span><h3>الصلة بالواقع</h3></div>
+        <p>زملاؤنا بيستخدموا أدوات التوليد في الواجب والبحث، والمدرسة لسه من غير قاعدة واضحة تحدد المسموح والممنوع.</p>
+      </div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">03</span><h3>قيمة النتائج</h3></div>
+        <p>التفريق بين استخدام يبني المهارة واستخدام يستبدلها، وقاعدة عمل واحدة يقدر الطالب والمعلم يمشوا عليها.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">04</span><span class="txt">التنظيم</span></div>
+      <h2 class="title anim">توزيع الزوايا الخمسة</h2>
+      <div class="rule anim"></div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 1</span><span class="who">الطالب 1</span></div>
+        <p class="rowtext">مدى دقة أدوات التدقيق الإملائي والنحوي بالذكاء الاصطناعي مقارنة بالقواعد الأصلية.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 2</span><span class="who">الطالب 2</span></div>
+        <p class="rowtext">أثر الاعتماد على تطبيقات الذكاء الاصطناعي في إضعاف أو تطوير الثروة اللغوية للطالب.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 3</span><span class="who">الطالب 3</span></div>
+        <p class="rowtext">التحديات البلاغية والأسلوبية في النصوص التوليدية الآلية مقارنة بالنص البشري الإبداعي.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 4</span><span class="who">الطالب 4</span></div>
+        <p class="rowtext">الأخلاقيات العلمية والأكاديمية لاستخدام الذكاء الاصطناعي في كتابة البحوث والأدب.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 5</span><span class="who">الطالب 5</span></div>
+        <p class="rowtext">الرؤى المستقبلية الممكنة لاستغلال الذكاء الاصطناعي في تطوير طرق تعليم اللغة العربية.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">05</span><span class="txt">الطريقة</span></div>
+      <h2 class="title anim">المنهجية — إزاي جمعنا المعلومات</h2>
+      <div class="rule anim"></div>
+      <div class="steps">
+        <div class="step anim"><span class="dot">1</span><div><h4>إطار التجربة</h4><p>اخترنا الموضوع نفسه وكتبنا نص بشري، وطلبنا من الأداة نص على نفس السؤال.</p></div></div>
+        <div class="step anim"><span class="dot">2</span><div><h4>اختبار الدقة</h4><p>حطّينا أخطاء إملائية ونحوية معروفة، وسجلنا اللي الأداة صلّحته واللي فاتها.</p></div></div>
+        <div class="step anim"><span class="dot">3</span><div><h4>تحليل الأسلوب</h4><p>قارنّا الصور البلاغية وطول الجملة وتكرار المفردات بين النصين.</p></div></div>
+        <div class="step anim"><span class="dot">4</span><div><h4>التحقق</h4><p>راجعنا النتائج مع معلم المادة، وسجلنا كل خطوة بتاريخها عشان التجربة تتكرر.</p></div></div>
+      </div>
+      <div class="callout anim">
+        <div class="ct">ما لم ننفذه بعد (خطة مقترحة)</div>
+        <p>استبيان على زملائنا في المدرسة، ومقابلة مع معلم اللغة العربية، لمقارنة انطباعهم مع تحليل النصوص اللي عملناه.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">06</span><span class="txt">التوثيق</span></div>
+      <h2 class="title anim">المصادر — أنواعها وإزاي وثقناها</h2>
+      <div class="rule anim"></div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">مصادر أولية</span></div>
+        <p class="rowtext">كتاب اللغة العربية: النحو والإملاء والبلاغة</p>
+        <p class="rowsub">كيف وثقناه: <b>رقم الصفحة والطبعة</b></p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">مصادر لغوية</span></div>
+        <p class="rowtext">المعجم الوسيط للتحقق من دلالة المفردة</p>
+        <p class="rowsub">كيف وثقناه: <b>المادة والجذر في المعجم</b></p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">مصادر رقمية</span></div>
+        <p class="rowtext">تجربة مباشرة على الأدوات، وصفحات التوثيق الخاصة بها</p>
+        <p class="rowsub">كيف وثقناه: <b>تاريخ التجربة وتاريخ الاطلاع</b></p>
+      </div>
+      <div class="callout anim">
+        <div class="ct">قاعدتنا</div>
+        <p>كل حكم في العرض لازم يقدر أحدنا يرجّعه لصفحة في الكتاب، أو لمادة في المعجم، أو لتجربة مسجّلة بتاريخها.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">07</span><span class="txt">التحليل</span></div>
+      <h2 class="title anim">إيه اللي طلع من الأدلة</h2>
+      <div class="rule anim"></div>
+      <div class="two">
+        <div class="col anim">
+          <h4>المعطيات — ما تقوله الأدلة</h4>
+          <ul>
+            <li>أدوات التدقيق تصحح الإملاء والترقيم بثبات، لكنها تتردد في ضبط أواخر الكلمات لما يكون المعنى معلّق على الإعراب.</li>
+            <li>النص المولّد سليم التركيب، لكنه بيعيد نفس التراكيب والمفردات، ونادرًا فيه صورة بلاغية أو مفارقة.</li>
+            <li>الطالب اللي بياخد النص جاهز بيتعلم شكل النتيجة، مش طريق الوصول ليها.</li>
+          </ul>
+        </div>
+        <div class="col alt anim">
+          <h4>الاستنتاج — إزاي نفسرها</h4>
+          <ul>
+            <li>الأداة بتختار الشائع في اللغة مش الأدق في السياق، فحكمها احتمال مبني على التكرار.</li>
+            <li>قيمة الأداة بتتحدد بموضعها: بعد الكتابة بتصقل، وقبلها بتستبدل التدريب.</li>
+            <li>الأمانة العلمية مسألة إفصاح ونسبة، مش مسألة منع أو سماح.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">08</span><span class="txt">النتائج</span></div>
+      <h2 class="title anim">إجابة كل زاوية</h2>
+      <div class="rule anim"></div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 1 — الدقة</span></div>
+        <p class="rowtext">دقة عالية في المستوى الشكلي (إملاء وترقيم)، ومتوسطة في النحو المرتبط بالمعنى؛ فتصلح مراجعة أولى لا حكمًا نهائيًا.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 2 — الثروة اللغوية</span></div>
+        <p class="rowtext">توسّع المفردات لو استُخدمت للسؤال والاستكشاف، وتفقرها لو استُخدمت للتوليد الكامل، لأن الطالب يستلم مفردات جاهزة بدل ما يبنيها.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 3 — البلاغة والأسلوب</span></div>
+        <p class="rowtext">سلامة تركيب مقابل خسارة في الطزاجة: نص منخفض المخاطرة، قليل الصور، والصوت الشخصي بيغيب.</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 4 — الأخلاقيات</span></div>
+        <p class="rowtext">المعيار المقترح: إفصاح عن أي استخدام، ونسبة النص الإبداعي لصاحبه، وسؤال واحد قبل التسليم: هل أقدر أدافع عن كل جملة؟</p>
+      </div>
+      <div class="row anim">
+        <div class="rowtop"><span class="pill">الزاوية 5 — الرؤية المستقبلية</span></div>
+        <p class="rowtext">أقصى فائدة لما تتحول وظيفة الأداة من كاتب بديل إلى شريك تدريب داخل خطة الدرس: نماذج للنقد، وتمارين تصحيح، ومقارنة أساليب.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">09</span><span class="txt">الخلاصة</span></div>
+      <h2 class="title anim">الإجابة المشتركة عن السؤال الرئيسي</h2>
+      <div class="rule anim"></div>
+      <div class="verdict anim">
+        الأدوات لا تُضعف التعبير العربي ولا تُطوّره بطبيعتها؛ الأثر يتحدد بموضعها من العملية: <span class="hl">قبل الكتابة تستبدل المهارة، وبعدها تصقلها</span>. والمهارة التي تحتاجها المدرسة اليوم هي الحكم على النص وتحريره، لا إنتاجه فقط.
+      </div>
+      <div class="facts">
+        <div class="fact anim"><span class="k">أقوى دليل</span><span class="v">ثبات الأداة في الإملاء، وتفاوت حكمها في النحو المرتبط بالمعنى.</span></div>
+        <div class="fact anim"><span class="k">اللي فضل مفتوح</span><span class="v">قياس الأثر طويل المدى يحتاج متابعة فصل دراسي كامل وأرقامًا ميدانية.</span></div>
+        <div class="fact anim"><span class="k">اللي أكدته المصادر</span><span class="v">قواعد الإملاء والنحو من كتاب المادة، ومعايير الأمانة العلمية.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">10</span><span class="txt">الخطوة الجاية</span></div>
+      <h2 class="title anim">التوصيات</h2>
+      <div class="rule anim"></div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">1</span><h3>للطلاب: قاعدة الثلاث خطوات</h3></div>
+        <p>اكتب المسودة بنفسك أولًا، بعدها استخدم الأداة للمراجعة والتدقيق، وسجّل كل تصحيح اتعلمته منها.</p>
+      </div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">2</span><h3>للمدرسة: تمرين النقد داخل الحصة</h3></div>
+        <p>قارن نصًا مولّدًا بنص بشري في نفس الموضوع، واتفق على قاعدة إفصاح واضحة لأي تسليم.</p>
+      </div>
+      <div class="card anim">
+        <div class="cardhead"><span class="numpill">3</span><h3>للبحث القادم: قياس الأثر</h3></div>
+        <p>تابع مجموعة طلاب فصلًا دراسيًا كاملًا، بمقارنة نصوصهم قبل وبعد، مع استبيان ومقابلة.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow anim"><span class="badge">11</span><span class="txt">التوثيق</span></div>
+      <h2 class="title anim">المراجع</h2>
+      <div class="rule anim"></div>
+      <ol class="refs">
+        <li class="anim">كتاب اللغة العربية، الصف الثاني الثانوي، وزارة التربية والتعليم — أبواب النحو والإملاء والبلاغة.</li>
+        <li class="anim">المعجم الوسيط، مجمع اللغة العربية بالقاهرة — للتحقق من دلالة المفردات وجذورها.</li>
+        <li class="anim">تجربة مباشرة على أدوات الذكاء الاصطناعي التوليدي — سجل الأسئلة والنصوص المولّدة وتاريخ كل تجربة.</li>
+        <li class="anim">صفحات التوثيق والمساعدة الخاصة بكل أداة — تاريخ الاطلاع على كل صفحة.</li>
+        <li class="anim">قواعد الأمانة العلمية والاقتباس المقررة من معلم المادة — تُراجع قبل التسليم.</li>
+      </ol>
+      <p class="note anim">أي مرجع إضافي يُضاف بعد قراءته فعلًا، ويُكتب بالترتيب: المؤلف، العنوان، الناشر، السنة، الصفحة أو الرابط مع تاريخ الاطلاع.</p>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="inner center">
+      <div class="anim"><span class="cover-eyebrow">الذكاء الاصطناعي واللغة</span></div>
+      <h2 class="thanks anim">شكرًا</h2>
+      <p class="closing-line anim">أسئلتكم؟</p>
+      <div class="closing-sub anim">مادة اللغة العربية</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button class="navbtn" id="prevbtn" aria-label="السلايد السابق">&#8250;</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" id="nextbtn" aria-label="السلايد التالي">&#8249;</button>
+</div>
+
+<div class="hint" id="hint">اسحب لليسار · أو دوس على أي مكان</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0, busy = false;
+  var pbar = document.getElementById('pbar');
+  var cnum = document.getElementById('cnum');
+  var dots = document.getElementById('dots');
+  var prevbtn = document.getElementById('prevbtn');
+  var nextbtn = document.getElementById('nextbtn');
+  var hint = document.getElementById('hint');
+
+  for (var i = 0; i < total; i++) { dots.appendChild(document.createElement('i')); }
+  var dotEls = Array.prototype.slice.call(dots.children);
+
+  function paint(){
+    pbar.style.width = ((cur + 1) / total * 100) + '%';
+    cnum.textContent = cur + 1;
+    dotEls.forEach(function(d, k){ d.className = (k === cur ? 'on' : ''); });
+    prevbtn.disabled = (cur === 0);
+    nextbtn.disabled = (cur === total - 1);
+  }
+
+  function stagger(slide){
+    var items = slide.querySelectorAll('.anim');
+    for (var i = 0; i < items.length; i++){ items[i].style.setProperty('--i', i); }
+  }
+
+  function go(n, dir){
+    if (n === cur || n < 0 || n >= total || busy) return;
+    busy = true;
+    var forward = (dir !== undefined) ? dir > 0 : n > cur;
+    var out = slides[cur], inc = slides[n];
+
+    out.classList.remove('active');
+    out.classList.add(forward ? 'to-left' : 'to-right');
+    inc.classList.remove('to-left','to-right','from-left','from-right');
+    inc.classList.add(forward ? 'from-right' : 'from-left');
+    stagger(inc);
+    void inc.offsetWidth; // restart the entrance animations
+    inc.classList.add('active');
+    cur = n;
+    paint();
+    hideHint();
+
+    setTimeout(function(){
+      out.classList.remove('to-left','to-right');
+      inc.classList.remove('from-left','from-right');
+      busy = false;
+    }, 560);
+  }
+
+  function next(){ go(cur + 1, 1); }
+  function prev(){ go(cur - 1, -1); }
+
+  function hideHint(){ if (hint) { hint.classList.add('gone'); } }
+
+  // first slide shows immediately
+  stagger(slides[0]);
+  slides[0].classList.add('active');
+  paint();
+  setTimeout(hideHint, 6000);
+
+  // buttons
+  nextbtn.addEventListener('click', function(e){ e.stopPropagation(); next(); });
+  prevbtn.addEventListener('click', function(e){ e.stopPropagation(); prev(); });
+
+  // fullscreen
+  var fsbtn = document.getElementById('fsbtn');
+  fsbtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) { el.requestFullscreen().catch(function(){}); }
+      else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+    } else if (document.exitFullscreen) { document.exitFullscreen(); }
+  });
+
+  // swipe + tap
+  var sx = 0, sy = 0, st = 0, tracking = false;
+  var deck = document.getElementById('deck');
+
+  deck.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) { tracking = false; return; }
+    var t = e.touches[0];
+    sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true;
+  }, {passive:true});
+
+  deck.addEventListener('touchend', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (dx < 0) next(); else prev();       // drag left = forward, drag right = back
+    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 400) {
+      next();                                 // a plain tap moves on
+    }
+  }, {passive:true});
+
+  // keyboard (desktop preview)
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { go(0, -1); }
+    else if (e.key === 'End') { go(total - 1, 1); }
+  });
+
+  // deep link: #3 opens slide 3
+  var h = parseInt((location.hash || '').replace('#',''), 10);
+  if (h >= 1 && h <= total && h - 1 !== cur) {
+    slides[0].classList.remove('active');
+    cur = h - 1;
+    stagger(slides[cur]);
+    slides[cur].classList.add('active');
+    paint();
+  }
+})();
+</script>
+</body>
+</html>
